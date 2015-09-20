@@ -1,3 +1,5 @@
+--- IN PROGRESS ---
+
 # Workflows and Activities
 
 Workflow is a state machine. You can imagine it as a flow chart running inside in your application, and when it reach a decision point, you can invoke a method to provide an answer that chooses the right path of execution from there. So workflow is a graph of control flow, and activities are its nodes. They can as simple like an if..then..else branch, or as complex like getting data from a database and do something complicated depending of the results.
@@ -24,3 +26,5 @@ Example:
 ```
 
 # Func
+
+--- IN PROGRESS ---
