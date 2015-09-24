@@ -1,4 +1,6 @@
--- IN PROGRESS --
+# TOC
+<!-- START doctoc -->
+<!-- END doctoc -->
 
 # Workflows and Activities
 
@@ -372,7 +374,7 @@ let engine = new ActivityExecutionEngine({
         args: [
           "= this.a + this.b" // shortcut for making an Expression
         ],
-        "code": function (to) {
+        code: function (to) {
           console.log(`Hello ${to}!`);
         }
       }
@@ -390,16 +392,324 @@ engine.invoke()
 // Hello World!
 // Done.
 ```
-## Errors
+## Assignments
 
-Shit happens. Exceptions could arise when workflow is executing. To deal with them, there are `Try` and `Throw` activities available.
+You can assign values to variables by using the `Assign` activity. Variable name should go to its `to`, and a value or an activity should go to its `value` property. Activity will gets evaluated before the assignment happens of course.
+
+```js
+// Declare:
+let engine = new ActivityExecutionEngine({
+  "@block": {
+    a: "a",
+    b: null,
+    args: [
+      {
+        "@assign": {
+          to: "b",
+          // this following is an Expression activity,
+          // that gets evaluated before the assignment happens
+          value: "= this.a"
+        }
+      },
+      "= this.b"
+    ]
+  }
+});
+
+// Run:
+engine.invoke()
+  .then(function (result) {
+    console.log(result);
+  });
+
+// It prints:
+// a
+```
+
+## Errors (Try/catch/finally/Throw)
+
+Shit happens. Exceptions could arise when workflow is executing. To deal with them, there is the `Try` activity. It behaves like the `Block` activity at first by executing its arguments sequentially. In case of an exception gets thrown, its catch branch excecutes with a predefined variable `e` containing the error. Its finally branch gets executed after args if there wasn't and error, or after the catch branch if there was.
+
+In branches I mean a property by having a value of and activity or an array of activities. In case of an array they execute sequentially like args.
+
+```js
+// Declare:
+let engine = new ActivityExecutionEngine({
+  "@block": {
+    x: null,
+    args: [
+      {
+        "@try": {
+          args: [
+            {
+              "@func": {
+                code: function () {
+                  throw new Error("Foo.");
+                }
+              }
+            }
+          ],
+          catch: {
+            "@func": {
+              code: function () {
+                // e contains the error
+                this.x = this.e.message; 
+              }
+            }
+          },
+          finally: [
+            {
+              "@func": {
+                code: function () {
+                  this.x += " Bar.";
+                }
+              }
+            }
+          ]
+        }
+      },
+      "= this.x"
+    ]
+  }
+});
+
+// Run:
+engine.invoke()
+  .then(function (result) {
+    console.log(result);
+  });
+
+// It prints:
+// Foo. Bar.
+```
+
+Catch branch's `e` variable's name redefineable by setting `Try`'s `varName` propery.
+
+```js
+// Declare:
+let engine = new ActivityExecutionEngine({
+  "@try": {
+    varName: "err",
+    args: [
+      {
+        "@func": {
+          code: function () {
+            throw new Error("Foo.");
+          }
+        }
+      }
+    ],
+    catch: {
+      "@func": {
+        code: function () {
+          // err contains the error
+          console.log(this.e.message);
+        }
+      }
+    }
+  }
+});
+
+// Run:
+engine.invoke()
+  .then(function (result) {
+    console.log(result);
+  });
+
+// It prints:
+// Foo.
+```
 
 ## More on markup
 
-### args shortcut
+At this point you already know expression shortcut syntax, but there are other interesting features available to make activity composition efficient a fun.
+
+### function string
+
+If any string value of a markup is a valid JavaScript function, then that gets parsed as a function. That feature is essential to have an ability to define activities in plain JSON format.
+
+```json
+{
+  "@func": {
+    "code": "function() { ... }"
+  }
+}
+```
 
 ### Func shortcut
 
+If there is a function or function string in a place where could be an activity, then that's gonna be considered as a `Func` activity containing the function in its code property. 
+
+So this:
+
+```json
+{
+  "@block": {
+    "a": 1,
+    "args": [
+      "function() { return this.a++; }",
+      "function() { return this.a++; }",
+      "= this.a"
+    ]
+  }
+}
+```
+
+is equivalent with this:
+
+```json
+{
+  "@block": {
+    "a": 1,
+    "args": [
+      {
+        "@func": {
+          "code": "function() { return this.a++; }"
+        }
+      },
+      {
+        "@func": {
+          "code": "function() { return this.a++; }"
+        }
+      },
+      "= this.a"
+    ]
+  }
+}
+```
+
+### args shortcut
+
+If you declare an activity that has nothing else defined other than args, you can use the args shortcut syntax:
+
+```json
+{
+  "@block": [
+    "function() { console.log(1); }",
+    "function() { console.log(2); }"
+  ]
+}
+```
+
 ### @to
 
--- IN PROGRESS --
+There is a shortcut for `Assign`. If any activity have a string property named `@to` in the markup, then activity's result will be assigned in the variable named `@to`'s value.
+
+So this:
+
+```json
+{
+  "@block": {
+    "a": 1,
+    "b": null,
+    "args": [
+      {
+        "@func": {
+          "code": "function() { return this.a; }",
+          "@to": "b"
+        }
+      },
+      "= this.b"
+    ]
+  }
+}
+```
+
+is equivalent with this:
+
+```json
+{
+  "@block": {
+    "a": 1,
+    "b": null,
+    "args": [
+      {
+        "@assign": {
+          "to": "b",
+          "value": {
+            "@func": {
+              "code": "function() { return this.a; }"
+            }
+          }
+        }
+      },
+      "= this.b"
+    ]
+  }
+}
+```
+
+### Templates
+
+Templating is a powerful feature. In a place of a value there can be a plain old JS object. But that can have internal activities those get executed to make their result part of the JS object. An example will make that explanation more understandable:
+
+```js
+// Declare:
+let engine = new ActivityExecutionEngine({
+  "@block": [
+    {
+      a: {
+        b: function () {
+          return Promise.delay(100)
+            .then(function () {
+              return {
+                c: 1
+              }
+            });
+        },
+        d: [
+          {e: "= 1+1"},
+          function () {
+            return Promise.delay(10)
+              .then(function () {
+                return {
+                  f: 1
+                }
+              });
+          }
+        ]
+      }
+    }
+  ]
+});
+
+// Run:
+engine.invoke()
+  .then(function (result) {
+    console.log(JSON.stringify(result));
+  });
+
+// It prints:
+//{
+//  "a": {
+//    "b": {
+//      "c": 1
+//    },
+//    "d": [
+//      {"e": 2},
+//      {"f": 1}
+//    ]
+//  }
+//}
+```
+
+WTF is this, and WTF is this for?
+
+So, there is a block, that executes activities of its args. We're using the args shortcut syntax, so there is one argument, but that's not an activity just an object. Since it have tow Func shortcut activites defined inside it is considered as a template. A template executes it's activity parts **in parallel**, so that two asynchronous functions get executed. After a while they return their values, and if all activites finished inside a template, the object will be constructed by using the results.
+
+But what is this for? Imagine the above, but some MongoDB database query operations instead of those functions, building a JS object that definines a MongoDB query, or update or agregate operation! You'll get a powerful query and update composition framework, something like SSIS os SQL Agent for Ms SQL Server. Well, that exactly the purpose of my upcomng [mongo-crunch](https://github.com/workflow-4-node/mongo-crunch) module. 
+
+### Escaping
+
+If you want that a part of your markup should be considered as is without applying any shortcut or template magic, then use the following syntax:
+
+```json
+{
+  "_": {
+    "this": "will",
+    "be": "left",
+    "as": "this",
+    "object": "= and this will be a string not an exception"
+  }
+}
+```
