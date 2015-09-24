@@ -241,9 +241,6 @@ engine.invoke()
 Every activity specifies its result. For example `Block` returns its last argument value as its result, like:
 
 ```js
-let Promise = require("bluebird");
-let async = Bluebird.coroutine;
-
 // Declare:
 let engine = new ActivityExecutionEngine({
   "@block": {
