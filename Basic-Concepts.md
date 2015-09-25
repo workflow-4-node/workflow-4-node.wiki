@@ -500,7 +500,7 @@ let engine = new ActivityExecutionEngine({
       "@func": {
         code: function () {
           // err contains the error
-          console.log(this.e.message);
+          console.log(this.err.message);
         }
       }
     }
