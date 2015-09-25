@@ -706,7 +706,7 @@ If you want that a part of your markup should be considered as is without applyi
     "this": "will",
     "be": "left",
     "as": "this",
-    "object": "= and this will be a string not an exception"
+    "object": "= and this will be a string not an expression"
   }
 }
 ```
