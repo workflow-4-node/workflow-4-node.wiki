@@ -1,8 +1,33 @@
 # TOC
-<!-- START doctoc -->
-<!-- END doctoc -->
+<!-- START doctoc generated TOC please keep comment here to allow auto update -->
+<!-- DON'T EDIT THIS SECTION, INSTEAD RE-RUN doctoc TO UPDATE -->
 
-# Workflows and Activities
+
+- [1. Workflows and Activities](#1-workflows-and-activities)
+- [2. Markup](#2-markup)
+- [3. Activity concepts](#3-activity-concepts)
+  - [3.1. Func](#31-func)
+  - [3.2. Declarators](#32-declarators)
+  - [3.3. Results and Composition](#33-results-and-composition)
+  - [3.4. Asynchronity](#34-asynchronity)
+  - [3.5. Expressions](#35-expressions)
+  - [3.6.Assignments](#36assignments)
+  - [3.7. Errors (Try/catch/finally/Throw)](#37-errors-trycatchfinallythrow)
+  - [3.8 Branches (If/then/else/Switch/Case/When/Default)](#38-branches-ifthenelseswitchcasewhendefault)
+    - [3.8.1. If/then/else](#381-ifthenelse)
+    - [3.8.2. Switch/Case/Default](#382-switchcasedefault)
+    - [3.8.2. Switch/When/Default](#382-switchwhendefault)
+- [4. More on markup](#4-more-on-markup)
+  - [4.1. function string](#41-function-string)
+  - [4.2. Func shortcut](#42-func-shortcut)
+  - [4.3. args shortcut](#43-args-shortcut)
+  - [4.4. @to](#44-@to)
+  - [4.5. Templates](#45-templates)
+  - [4.6. Escaping](#46-escaping)
+
+<!-- END doctoc generated TOC please keep comment here to allow auto update -->
+
+# 1. Workflows and Activities
 
 Workflow is a state machine. You can imagine it as a flow chart running inside in your application, and when it reach a decision point, you can invoke a method to provide an answer that chooses the right path of execution from there. So workflow is a graph of control flow, and activities are its nodes. They can be as simple like an if..then..else branch, or as complex like getting data from a database and do something complicated depending on the results.
 
@@ -12,7 +37,7 @@ There are excellent workflow framework implementations for each major platform, 
 
 In WF4Node a workflow is an instance of a running activity.
 
-# Markup
+# 2. Markup
 
 MS WF has its own markup language which is XML based. Workflow 4 Node has a markup language of course, but that's based on JSON. It took its inspiration from the excellent [MongoDB Query language](http://docs.mongodb.org/master/tutorial/query-documents/). So if you're familiar in writing MongoDB queries, then you will understand concept of WF4Node's query language for sure. MongoDB special keys start with `$` character, for example `$and`, Worflow's keys start with `@` character, for example `@if`:
 
@@ -31,11 +56,11 @@ MS WF has its own markup language which is XML based. Workflow 4 Node has a mark
 
 We will go in detail in the following chapters.
 
-# Activity concepts
+# 3. Activity concepts
 
 In Workflow 4 Node an activity is a **functor**. It has a body for doing some stuff by using a list of arguments. It can have captured variables (or properties) of own, and can access non private variables of outer scopes.
 
-## Func
+## 3.1. Func
 
 Let's see a very basic but essental activity! Every workflow is capable of invoke arbitrary synchronous or asynchronous JavaScript code.
 
@@ -85,9 +110,9 @@ engine.invoke()
 // Done.
 ```
 
-### External arguments
+**External arguments**
 
-Workflows can take its arguments externally by passing them as arguments of invoke. So the above could be:
+Workflow### s can take its arguments externally by passing them as arguments of invoke. So the above could be:
 
 ```js
 // Declare
@@ -109,7 +134,7 @@ engine.invoke("World")
 // Done.
 ```
 
-## Declarators
+## 3.2. Declarators
 
 Activities inherits from base class of `Declarator` have the capability of declaring arbitrary variables inside of a workflow. Built-in declarators are:
 
@@ -172,7 +197,7 @@ engine.invoke()
 // Done.
 ```
 
-## Results and Composition
+## 3.3. Results and Composition
 
 Activities are like functors, so they have a result. In `Func` simply return a value from the function, to have a result.
 
@@ -274,7 +299,7 @@ engine.invoke()
 // 2
 ```
 
-## Asynchronity
+## 3.4. Asynchronity
 
 You can see that engine.invoke() is an asynchronous method despite all activities that we've used so far seems synchronous. Activities can be asynchronous, for example `Func` is when its function result is a Promise (or something that's "thenable").
 
@@ -303,7 +328,8 @@ engine.invoke()
 // It waits for a second then prints:
 // Hello World!
 ```
-### ES6
+**ES6**
+
 If you require [bluebird](https://github.com/petkaantonov/bluebird) as Promise, then you'll have a Promise.delay(ms) method that returns a promise that resolves after ms milliseconds. This along with ES6 makes the above example far more readable:
 
 ```js
@@ -330,7 +356,7 @@ engine.invoke()
 // Hello World!
 ```
 
-## Expressions
+## 3.5. Expressions
 
 `Expression` is an activity that runs arbitrary JavaScript expressions in its body and returns that's result.
 
@@ -389,7 +415,7 @@ engine.invoke()
 // Hello World!
 // Done.
 ```
-## Assignments
+## 3.6.Assignments
 
 You can assign values to variables by using the `Assign` activity. Variable name should go to its `to`, and a value or an activity should go to its `value` property. Activity will gets evaluated before the assignment happens of course.
 
@@ -423,7 +449,7 @@ engine.invoke()
 // a
 ```
 
-## Errors (Try/catch/finally/Throw)
+## 3.7. Errors (Try/catch/finally/Throw)
 
 Shit happens. Exceptions could arise when workflow is executing. To deal with them, there is the `Try` activity. It behaves like the `Block` activity at first by executing its arguments sequentially. In case of an exception gets thrown, its catch branch excecutes with a predefined variable `e` containing the error. Its finally branch gets executed after args if there wasn't and error, or after the catch branch if there was.
 
@@ -517,11 +543,289 @@ engine.invoke()
 // Foo.
 ```
 
-## More on markup
+**Throw**
+
+There is an activity for throwing exceptions: `Throw`. It has an `error` property, and when its value is evaluates to a string then `new Error(<error>)` gets thrown, and when it's evaluates to an instance of `Error` then that gets thrown.
+
+```json
+{
+  "@throw": {
+    "error": "foo"
+  }
+}
+```
+
+throws `new Error("foo")`, and
+
+```json
+{
+  "@throw": {
+    "error": "= new TypeError('Fosch Type.')"
+  }
+}
+```
+
+throws `new TypeError("Fosch Type.")`.
+
+**(Re)Throw**
+
+Caught errors could get rethrown by a parameterles `Throw`, for example:
+
+```js
+// Declare:
+let engine = new ActivityExecutionEngine({
+  "@try": {
+    varName: "err",
+    args: [
+      {
+        "@func": {
+          code: function () {
+            throw new Error("Foo.");
+          }
+        }
+      }
+    ],
+    catch: [
+      {
+        "@func": {
+          code: function () {
+            // err contains the error
+            console.log("1: " + this.err.message);
+          }
+        }
+      },
+      // means rethrown the caught exception, like in C#
+      { "@throw": {} }
+    ]
+  }
+});
+
+// Run:
+engine.invoke()
+  .catch(function (err) {
+    console.log("2: " + err.message);
+  });
+
+// It prints:
+// 1: Foo.
+// 2: Foo.
+```
+
+## 3.8 Branches (If/then/else/Switch/Case/When/Default)
+
+There are branches in Workflow 4 Node like those you can found in other languages. In this chapter in branches I mean a property by having a value of and activity or an array of activities. In case of an array they execute sequentially like args.
+
+### 3.8.1. If/then/else
+
+When `If` activity's `condition` property's value evaluates to true `then` branch gets executed, to false `else` branch executed. Eighter could be omnitted. Activity's result value will be the executed branch's result.
+
+```js
+let block = activityMarkup.parse({
+  "@block": {
+    v: 5,
+    args: [
+      {
+        "@if": {
+          condition: "= this.v == 5",
+          then: {
+            "@func": {
+              args: [1],
+              code: function (a) {
+                return a + this.v;
+              }
+            }
+          },
+          else: {
+            "@func": {
+              args: [2],
+              code: function (a) {
+                return a + this.v;
+              }
+            }
+          }
+        }
+      }
+    ]
+  }
+});
+
+let engine = new ActivityExecutionEngine(block);
+engine.invoke().then(
+  function (result) {
+    console.log(result);
+  });
+.nodeify(done)
+// It prints:
+// 6
+```
+
+### 3.8.2. Switch/Case/Default
+
+`Switch` evaluates its `expression` property and it executes `Case` activity in its arguments if it holds the evaluated result in its `value` property (that gotta be a constant, it won't get evaluated, so an activity won't work). If no `Case` found it executes `Default` activity if any. Eighter `Case` and `Default` executes its arguments sequentally like `Block`'s. Activity's result value will be the executed `Case`'s or `Default`'s result.
+
+Example:
+
+```js
+let engine = new ActivityExecutionEngine({
+  "@switch": {
+    expression: "= 43",
+    args: [
+      {
+        "@case": {
+          value: 43,
+          args: function () {
+            return 55;
+          }
+        }
+      },
+      {
+        "@case": {
+          value: 42,
+          args: function () {
+            return "hi";
+          }
+        }
+      },
+      {
+        "@default": "= 'boo'"
+      }
+    ]
+  }
+});
+
+engine.invoke().then(
+  function (result) {
+    console.log(result);
+  });
+
+// It prints:
+// 55
+```
+
+and:
+
+```js
+let engine = new ActivityExecutionEngine({
+  "@switch": {
+    expression: "= 'aaa'",
+    args: [
+      {
+        "@case": {
+          value: 43,
+          args: function () {
+            return 55;
+          }
+        }
+      },
+      {
+        "@case": {
+          value: 42,
+          args: function () {
+            return "hi";
+          }
+        }
+      },
+      {
+        "@default": "= 'boo'"
+      }
+    ]
+  }
+});
+
+engine.invoke().then(
+  function (result) {
+    console.log(result);
+  });
+
+// It prints:
+// boo
+```
+
+### 3.8.2. Switch/When/Default
+
+If `Switch` doesn't has `condition` defined, then it considered as a switch/when branch. It evaluates `When` activities in its arguments sequentially until a `When`'s `condition` evaluates as truthy. In this case `When`'s arguments get executed sequentially like `Block`'s. If a `When` executed doesn't get executed and there is a `Default` then it get executed instead. Activity's result value will be the executed `When`'s or `Default`'s result.
+
+Example:
+
+```js
+let engine = new ActivityExecutionEngine({
+  "@switch": {
+    args: [
+      {
+        "@when": {
+          condition: 43,
+          args: function () {
+            return 55;
+          }
+        }
+      },
+      {
+        "@when": {
+          condition: undefined,
+          args: function () {
+            return "hi";
+          }
+        }
+      },
+      {
+        "@default": "= 'boo'"
+      }
+    ]
+  }
+});
+
+engine.invoke().then(
+  function (result) {
+    console.log(result);
+  });
+
+// It prints:
+// 55
+```
+
+and:
+
+```js
+let engine = new ActivityExecutionEngine({
+  "@switch": {
+    args: [
+      {
+        "@when": {
+          condition: "",
+          args: function () {
+            return 55;
+          }
+        }
+      },
+      {
+        "@when": {
+          condition: null,
+          args: function () {
+            return "hi";
+          }
+        }
+      },
+      {
+        "@default": "= 'boo'"
+      }
+    ]
+  }
+});
+
+engine.invoke().then(
+  function (result) {
+    console.log(result);
+  });
+
+// It prints:
+// boo
+```
+
+# 4. More on markup
 
 At this point you already know expression shortcut syntax, but there are other interesting features available to make activity composition efficient a fun.
 
-### function string
+## 4.1. function string
 
 If any string value of a markup is a valid JavaScript function, then that gets parsed as a function. That feature is essential to have an ability to define activities in plain JSON format.
 
@@ -533,7 +837,7 @@ If any string value of a markup is a valid JavaScript function, then that gets p
 }
 ```
 
-### Func shortcut
+## 4.2. Func shortcut
 
 If there is a function or function string in a place where could be an activity, then that's gonna be considered as a `Func` activity containing the function in its code property. 
 
@@ -575,7 +879,7 @@ is equivalent with this:
 }
 ```
 
-### args shortcut
+## 4.3. args shortcut
 
 If you declare an activity that has nothing else defined other than args, you can use the args shortcut syntax:
 
@@ -588,7 +892,7 @@ If you declare an activity that has nothing else defined other than args, you ca
 }
 ```
 
-### @to
+## 4.4. @to
 
 There is a shortcut for `Assign`. If any activity have a string property named `@to` in the markup, then activity's result will be assigned in the variable named `@to`'s value.
 
@@ -636,7 +940,7 @@ is equivalent with this:
 }
 ```
 
-### Templates
+## 4.5. Templates
 
 Templating is a powerful feature. In a place of a value there can be a plain old JS object. But that can have internal activities those get executed to make their result part of the JS object. An example will make that explanation more understandable:
 
@@ -696,9 +1000,25 @@ So, there is a block, that executes activities of its args. We're using the args
 
 But what is this for? Imagine the above, but some MongoDB database query operations instead of those functions, building a JS object that definines a MongoDB query, or update or agregate operation! You'll get a powerful query and update composition framework, something like SSIS os SQL Agent for Ms SQL Server. Well, that exactly the purpose of my upcomng [mongo-crunch](https://github.com/workflow-4-node/mongo-crunch) module. 
 
-### Escaping
+## 4.6. Escaping
 
 If you want that a part of your markup should be considered as is without applying any shortcut or template magic, then use the following syntax:
+
+```json
+{
+  "_": "= this.stringNotAnExpression"
+}
+```
+
+means:
+
+```json
+{
+  "= this.stringNotAnExpression"
+}
+```
+
+and
 
 ```json
 {
@@ -708,5 +1028,16 @@ If you want that a part of your markup should be considered as is without applyi
     "as": "this",
     "object": "= and this will be a string not an expression"
   }
+}
+```
+
+means:
+
+```json
+{
+  "this": "will",
+  "be": "left",
+  "as": "this",
+  "object": "= and this will be a string not an expression"
 }
 ```
