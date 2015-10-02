@@ -1013,9 +1013,7 @@ If you want that a part of your markup should be considered as is without applyi
 means:
 
 ```json
-{
-  "= this.stringNotAnExpression"
-}
+"= this.stringNotAnExpression"
 ```
 
 and
