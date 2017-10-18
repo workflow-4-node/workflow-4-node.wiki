@@ -29,9 +29,9 @@
 
 # 1. Workflows and Activities
 
-Workflow is a state machine. You can imagine it as a flow chart running inside in your application, and when it reach a decision point, you can invoke a method to provide an answer that chooses the right path of execution from there. So workflow is a graph of control flow, and activities are its nodes. They can be as simple like an if..then..else branch, or as complex like getting data from a database and do something complicated depending on the results.
+Workflow is a state machine. You can imagine it as a flow chart running inside of your application, and when it reaches a decision point, you can invoke a method to provide an answer that chooses the right path of execution from there. So workflow is a graph of control flow, and activities are its nodes. They can be as simple like an if..then..else branch, or as complex as getting data from a database and doing something complicated depending on the results.
 
-A workflow is an application running inside in your application, have its state and variables, and correlated across Node.js cluster and process instances. So if your Node.js application consists of many instances inside a cluster and many clusters across a server farm, a workflow instance will work like a single instance application within those. A workflow application could outlive Node.js applications, they have out-of-the-box persistence support to make them ideal platform to do long running business processes, durable services or scheduled backgound tasks.
+A workflow is an application running inside of your application, with its state and variables, and correlated across Node.js cluster and process instances. So if your Node.js application consists of many instances inside a cluster and many clusters across a server farm, a workflow instance will work like a single instance application within those. A workflow application could outlive Node.js applications, they have out-of-the-box persistence support to make them the ideal platform to do long running business processes, durable services or scheduled background tasks.
 
 There are excellent workflow framework implementations for each major platform, and one of the best is [Microsoft Workflow Foundation for the .NET Framework](https://msdn.microsoft.com/en-us/library/ee342461.aspx). If you happen to read [its introduction article](https://msdn.microsoft.com/en-us/library/dd851337.aspx) then you will have a picture of what Workflow 4 Node is about, because it was inspired by MS WF.
 
@@ -39,7 +39,7 @@ In WF4Node a workflow is an instance of a running activity.
 
 # 2. Markup
 
-MS WF has its own markup language which is XML based. Workflow 4 Node has a markup language of course, but that's based on JSON. It took its inspiration from the excellent [MongoDB Query language](http://docs.mongodb.org/master/tutorial/query-documents/). So if you're familiar in writing MongoDB queries, then you will understand concept of WF4Node's query language for sure. MongoDB special keys start with `$` character, for example `$and`, Worflow's keys start with `@` character, for example `@if`:
+MS WF has its own markup language which is XML based. Workflow 4 Node has a markup language of course, but that's based on JSON. It took its inspiration from the excellent [MongoDB Query language](http://docs.mongodb.org/master/tutorial/query-documents/). So if you're familiar with writing MongoDB queries, then you will understand the concept of WF4Node's query language. MongoDB special keys start with `$` character, for example `$and`, Worflow's keys start with `@` character, for example `@if`:
 
 ```json
 {
@@ -62,7 +62,7 @@ In Workflow 4 Node an activity is a **functor**. It has a body for doing some st
 
 ## 3.1. Func
 
-Let's see a very basic but essental activity! Every workflow is capable of invoke arbitrary synchronous or asynchronous JavaScript code.
+Let's see a very basic but essental activity! Every workflow can invoke arbitrary synchronous or asynchronous JavaScript code.
 
 ```js
 // Declare:
@@ -85,7 +85,7 @@ engine.invoke()
 // Hello World!
 // Done.
 ```
-We decalre an `ActivityExecutionEngine` instance with our workflow markup that describes only a single `Func` activity. `Func` have a property of `code` that defines the method to execute. Every activity has a property of `args` means an array of arguments gotta be passed for execution its body. Since `Func`'s body is just executes `code`, it takes argument list of `args`, so it prints *"Hello World!"* when the engine gets invoked. Invoke starts the workflow and returns a promise of the result (more on that later).
+We declare an `ActivityExecutionEngine` instance with our workflow markup that describes only a single `Func` activity. `Func` have a property of `code` that defines the method to execute. Every activity has a property of `args`, which means an array of arguments must be passed for executing its body. Since `Func`'s body just executes `code`, it takes argument list of `args`, so it prints *"Hello World!"* when the engine gets invoked. Invoke starts the workflow and returns a promise of the result (more on that later).
 
 We declared our workflow with a markup, but it could be done by regular JS constructors of course. So the equivalent of the above is:
 
@@ -112,7 +112,7 @@ engine.invoke()
 
 **External arguments**
 
-Workflow### s can take its arguments externally by passing them as arguments of invoke. So the above could be:
+Workflows can take arguments externally by passing them as arguments of invoke. So the above could be:
 
 ```js
 // Declare
@@ -136,7 +136,7 @@ engine.invoke("World")
 
 ## 3.2. Declarators
 
-Activities inherits from base class of `Declarator` have the capability of declaring arbitrary variables inside of a workflow. Built-in declarators are:
+Activities that inherit from the base class `Declarator` have the capability of declaring arbitrary variables inside of a workflow. Built-in declarators are:
 
 - `Block`: executes activities of its arguments sequentially (like MSWF's `Sequence`).
 - `Parallel`: executes activities of its arguments in parallel (like MSWF's `Parallel`).
@@ -169,7 +169,7 @@ engine.invoke()
 // Hello World!
 // Done.
 ```
-So, what's that? Variables can be declared on block, there is `a` and `b`. Block body is just executes its arguments sequentially. An activity's argsuments are in the property of `args`, so there is the func. I case there is only one argument, array can be omnitted, so `[ { "@func" : .. } ]` is written as `{ "@func" : .. }`. This time the `Func` is not getting arguments, but since an activity is a functor, it can access variables of outer scope, so it can access `a` and `b` on `this`.
+So, what's that? Variables can be declared on block, there is `a` and `b`. Block body just executes its arguments sequentially. An activity's arguments are in the property of `args`, so there is the func. In case there is only one argument, array can be omitted, so `[ { "@func" : .. } ]` is written as `{ "@func" : .. }`. This time the `Func` is not getting arguments, but since an activity is a functor, it can access variables of outer scope, so it can access `a` and `b` on `this`.
 
 That block could be declared by using JS contructors of course:
 
@@ -220,7 +220,7 @@ engine.invoke()
 // It prints:
 // Hello World!
 ```
-If there is an activity in place of a variable or an argument it gets executed and its result is gonna be used as the value of that variable or argument. It makes activity composition very easy and powerful.
+If there is an activity in place of a variable or an argument, it gets executed and its result will be used as the value of that variable or argument. It makes activity composition very easy and powerful.
 
 ```js
 // Declare:
@@ -358,7 +358,7 @@ engine.invoke()
 
 ## 3.5. Expressions
 
-`Expression` is an activity that runs arbitrary JavaScript expressions in its body and returns that's result.
+`Expression` is an activity that runs arbitrary JavaScript expressions in its body and returns that result.
 
 ```js
 let engine = new ActivityExecutionEngine({
@@ -384,7 +384,7 @@ engine.invoke()
 // Hello World!
 ```
 
-That of course doesn't seem too useable, but there are a special shortcut in WF4Node's markup for declaring expressions, it's the `=` character. So it makes easy to reference variables in the markup:
+That of course doesn't seem too useable, but there is a special shortcut in WF4Node's markup for declaring expressions, it's the `=` character. So it makes it easy to reference variables in the markup:
 
 ```js
 // Declare:
@@ -417,7 +417,7 @@ engine.invoke()
 ```
 ## 3.6.Assignments
 
-You can assign values to variables by using the `Assign` activity. Variable name should go to its `to`, and a value or an activity should go to its `value` property. Activity will gets evaluated before the assignment happens of course.
+You can assign values to variables by using the `Assign` activity. Variable name should go to its `to`, and a value or an activity should go to its `value` property. The activity will be evaluated before the assignment happens.
 
 ```js
 // Declare:
@@ -451,9 +451,9 @@ engine.invoke()
 
 ## 3.7. Errors (Try/catch/finally/Throw)
 
-Shit happens. Exceptions could arise when workflow is executing. To deal with them, there is the `Try` activity. It behaves like the `Block` activity at first by executing its arguments sequentially. In case of an exception gets thrown, its catch branch excecutes with a predefined variable `e` containing the error. Its finally branch gets executed after args if there wasn't and error, or after the catch branch if there was.
+Shit happens. Exceptions could arise when workflow is executing. To deal with them, there is the `Try` activity. It behaves like the `Block` activity at first by executing its arguments sequentially. In case of an exception gets thrown, its `catch` branch executes with a predefined variable `e` containing the error. Its `finally` branch gets executed after args if there wasn't an error, or after the `catch` branch if there was.
 
-In branches I mean a property by having a value of and activity or an array of activities. In case of an array they execute sequentially like args.
+In branches I mean a property by having a value of an activity or an array of activities. In case of an array, they execute sequentially like args.
 
 ```js
 // Declare:
@@ -545,7 +545,7 @@ engine.invoke()
 
 **Throw**
 
-There is an activity for throwing exceptions: `Throw`. It has an `error` property, and when its value is evaluates to a string then `new Error(<error>)` gets thrown, and when it's evaluates to an instance of `Error` then that gets thrown.
+There is an activity for throwing exceptions: `Throw`. It has an `error` property, and when its value is evaluated to a string then `new Error(<error>)` gets thrown, and when it evaluates to an instance of `Error`, then that gets thrown.
 
 ```json
 {
@@ -569,7 +569,7 @@ throws `new TypeError("Fosch Type.")`.
 
 **(Re)Throw**
 
-Caught errors could get rethrown by a parameterles `Throw`, for example:
+Caught errors could get rethrown by a parameterless `Throw`, for example:
 
 ```js
 // Declare:
@@ -613,11 +613,11 @@ engine.invoke()
 
 ## 3.8 Branches (If/then/else/Switch/Case/When/Default)
 
-There are branches in Workflow 4 Node like those you can found in other languages. In this chapter in branches I mean a property by having a value of and activity or an array of activities. In case of an array they execute sequentially like args.
+There are branches in Workflow 4 Node like those you can find in other languages. In this chapter in branches I mean a property by having a value of an activity or an array of activities. In case of an array they execute sequentially like args.
 
 ### 3.8.1. If/then/else
 
-When `If` activity's `condition` property's value evaluates to true `then` branch gets executed, to false `else` branch executed. Eighter could be omnitted. Activity's result value will be the executed branch's result.
+When `If` activity's `condition` property's value evaluates to true, the `then` branch gets executed, to false `else` branch executed. Either could be omitted. Activity's result value will be the executed branch's result.
 
 ```js
 let block = activityMarkup.parse({
@@ -661,7 +661,7 @@ engine.invoke().then(
 
 ### 3.8.2. Switch/Case/Default
 
-`Switch` evaluates its `expression` property and it executes `Case` activity in its arguments if it holds the evaluated result in its `value` property (that gotta be a constant, it won't get evaluated, so an activity won't work). If no `Case` found it executes `Default` activity if any. Eighter `Case` and `Default` executes its arguments sequentally like `Block`'s. Activity's result value will be the executed `Case`'s or `Default`'s result.
+`Switch` evaluates its `expression` property and it executes `Case` activity in its arguments if it holds the evaluated result in its `value` property (that must be a constant, it won't get evaluated, so an activity won't work). If no `Case` is found it executes `Default` activity if any. Either `Case` and `Default` executes its arguments sequentially like `Block`'s. Activity's result value will be the executed `Case`'s or `Default`'s result.
 
 Example:
 
@@ -743,7 +743,7 @@ engine.invoke().then(
 
 ### 3.8.2. Switch/When/Default
 
-If `Switch` doesn't has `condition` defined, then it considered as a switch/when branch. It evaluates `When` activities in its arguments sequentially until a `When`'s `condition` evaluates as truthy. In this case `When`'s arguments get executed sequentially like `Block`'s. If a `When` executed doesn't get executed and there is a `Default` then it get executed instead. Activity's result value will be the executed `When`'s or `Default`'s result.
+If `Switch` doesn't have `condition` defined, then it is considered a switch/when branch. It evaluates `When` activities in its arguments sequentially until a `When`'s `condition` evaluates as truthy. In this case `When`'s arguments get executed sequentially like `Block`'s. If a `When` doesn't get executed and there is a `Default` then it gets executed instead. Activity's result value will be the executed `When`'s or `Default`'s result.
 
 Example:
 
@@ -827,7 +827,7 @@ At this point you already know expression shortcut syntax, but there are other i
 
 ## 4.1. function string
 
-If any string value of a markup is a valid JavaScript function, then that gets parsed as a function. That feature is essential to have an ability to define activities in plain JSON format.
+If any string value of a markup is a valid JavaScript function, then that gets parsed as a function. That feature is essential to have the ability to define activities in plain JSON format.
 
 ```json
 {
@@ -839,7 +839,7 @@ If any string value of a markup is a valid JavaScript function, then that gets p
 
 ## 4.2. Func shortcut
 
-If there is a function or function string in a place where could be an activity, then that's gonna be considered as a `Func` activity containing the function in its code property. 
+If there is a function or function string in a place where could be an activity, then that will be considered as a `Func` activity containing the function in its code property. 
 
 So this:
 
@@ -856,7 +856,7 @@ So this:
 }
 ```
 
-is equivalent with this:
+is equivalent to this:
 
 ```json
 {
@@ -894,7 +894,7 @@ If you declare an activity that has nothing else defined other than args, you ca
 
 ## 4.4. @to
 
-There is a shortcut for `Assign`. If any activity have a string property named `@to` in the markup, then activity's result will be assigned in the variable named `@to`'s value.
+There is a shortcut for `Assign`. If any activity has a string property named `@to` in the markup, then activity's result will be assigned in the variable named `@to`'s value.
 
 So this:
 
@@ -996,9 +996,9 @@ engine.invoke()
 
 WTF is this, and WTF is this for?
 
-So, there is a block, that executes activities of its args. We're using the args shortcut syntax, so there is one argument, but that's not an activity just an object. Since it have tow Func shortcut activites defined inside it is considered as a template. A template executes it's activity parts **in parallel**, so that two asynchronous functions get executed. After a while they return their values, and if all activites finished inside a template, the object will be constructed by using the results.
+So, there is a block, that executes activities of its args. We're using the args shortcut syntax, so there is one argument, but that's not an activity just an object. Since it has two Func shortcut activities defined, it is considered a template. A template executes its activity parts **in parallel**, so that two asynchronous functions get executed. After a while they return their values, and if all activities finished inside a template, the object will be constructed by using the results.
 
-But what is this for? Imagine the above, but some MongoDB database query operations instead of those functions, building a JS object that definines a MongoDB query, or update or agregate operation! You'll get a powerful query and update composition framework, something like SSIS os SQL Agent for Ms SQL Server. Well, that exactly the purpose of my upcomng [mongo-crunch](https://github.com/workflow-4-node/mongo-crunch) module. 
+But what is this for? Imagine the above, but some MongoDB database query operations instead of those functions, building a JS object that defines a MongoDB query, or update or aggregate operation! You'll get a powerful query and update composition framework, something like SSIS os SQL Agent for Ms SQL Server. Well, that exactly the purpose of my upcoming [mongo-crunch](https://github.com/workflow-4-node/mongo-crunch) module. 
 
 ## 4.6. Escaping
 
